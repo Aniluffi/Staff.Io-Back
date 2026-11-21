@@ -1,4 +1,4 @@
-﻿namespace StaffIo.IService.Models.EmployeesServices.Request
+﻿namespace StaffIo.IService.Models.EmployeesService.Request
 {
     public class EmployeesGetDetailRequest
     {

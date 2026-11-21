@@ -1,6 +1,6 @@
 ﻿using StaffIo.Data.Enums;
 
-namespace StaffIo.IService.Models.EmployeesServices
+namespace StaffIo.IService.Models.EmployeesService
 {
     public class EmployeeListItem
     {

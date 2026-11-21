@@ -1,5 +1,6 @@
 ﻿using Client.Files.IService;
 using Client.Files.IService.Models.Request;
+using Client.Files.IService.Models.Response;
 using Microsoft.EntityFrameworkCore;
 using StaffIo.Data;
 using StaffIo.Data.Enums;
@@ -23,10 +24,34 @@ namespace StaffIo.Service
         }
 
         /// <summary>
+        /// метод для скачивания фото
+        /// </summary>
+        /// <returns></returns>
+        public async Task<B2DownloadFileByIdResponse> DownoloadFoto(Guid fotoId)
+        {
+            await using var db = new DataContext(_options);
+
+            var getFile = await db.Fotos.FirstOrDefaultAsync(c => c.Id == fotoId);
+
+            if (getFile == null)
+                throw new Exception("Файл не найден");
+
+            var getFilefrom = await _fileB2Service.B2DownloadFileById(new B2DownloadFileByIdRequest
+            {
+                fileId = getFile.FotoId
+            });
+
+            if (!getFilefrom.IsSusses)
+                throw new Exception($"{getFilefrom.ErrorMessage}");
+
+            return getFilefrom.Data!;
+        }
+
+        /// <summary>
         /// загрузка/обновление
         /// </summary>
         /// <returns></returns>
-        public async Task<string> Upload(UploadFileRequest fileRequest, Guid userId, EnumTypeFoto? typeFoto, Guid? fotoId)
+        public async Task<string> Upload(B2UploadFileRequest fileRequest, Guid userId, EnumTypeFoto? typeFoto, Guid? fotoId)
         {
             ValidateFileExtension(fileRequest.fileName);
 
@@ -43,7 +68,7 @@ namespace StaffIo.Service
 
                 fileRequest.fileName = foto.FotoUrl;
 
-                var upload = await _fileB2Service.UploadFile(fileRequest);
+                var upload = await _fileB2Service.B2UploadFile(fileRequest);
 
                 if (!upload.IsSusses)
                 {
@@ -71,7 +96,7 @@ namespace StaffIo.Service
                     FotoUrl = fileRequest.fileName,
                 };
 
-                var upload = await _fileB2Service.UploadFile(fileRequest);
+                var upload = await _fileB2Service.B2UploadFile(fileRequest);
 
                 if (!upload.IsSusses)
                 {
@@ -92,11 +117,11 @@ namespace StaffIo.Service
         /// удаление
         /// </summary>
         /// <returns></returns>
-        public async Task<bool> Delete(DeleteFileVersionRequest request, Guid fotoId)
+        public async Task<bool> Delete(B2DeleteFileVersionRequest request, Guid fotoId)
         {
             await using var db = new DataContext(_options);
 
-            var deleteFromCloud = await _fileB2Service.DeleteFileVersion(request);
+            var deleteFromCloud = await _fileB2Service.B2DeleteFileVersion(request);
 
             if (!deleteFromCloud.IsSusses)
                 throw new Exception(deleteFromCloud.ErrorMessage);

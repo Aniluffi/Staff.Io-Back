@@ -10,12 +10,18 @@ namespace StaffIo.IService
         /// загрузка/обновление
         /// </summary>
         /// <returns></returns>
-        Task<string> Upload(UploadFileRequest fileRequest, Guid userId, EnumTypeFoto? typeFoto, Guid? fotoId);
+        Task<string> Upload(B2UploadFileRequest fileRequest, Guid userId, EnumTypeFoto? typeFoto, Guid? fotoId);
 
         /// <summary>
         /// удаление
         /// </summary>
         /// <returns></returns>
-        Task<bool> Delete(DeleteFileVersionRequest request,Guid fotoId);
+        Task<bool> Delete(B2DeleteFileVersionRequest request,Guid fotoId);
+
+        /// <summary>
+        /// метод для скачивания фото
+        /// </summary>
+        /// <returns></returns>
+        Task<B2DownloadFileByIdResponse> DownoloadFoto(Guid fotoId);
     }
 }

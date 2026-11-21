@@ -1,6 +1,6 @@
-﻿namespace Client.Files.IService.Models.Request
+﻿namespace Client.Files.IService.Models.Response
 {
-    public class DeleteFileVersionResponse
+    public class B2DeleteFileVersionResponse
     {
         /// <summary>
         /// номер файла

@@ -302,7 +302,7 @@ namespace StaffIo.Service
             {
                 foreach (var docoment in getDocuments)
                 {
-                    await _fileService.Delete(new Client.Files.IService.Models.Request.DeleteFileVersionRequest
+                    await _fileService.Delete(new Client.Files.IService.Models.Request.B2DeleteFileVersionRequest
                     {
                         fileId = docoment.FotoId,
                         fileName = docoment.FotoUrl
@@ -311,7 +311,7 @@ namespace StaffIo.Service
 
                 foreach (var newDocument in request.Documents)
                 {
-                    var patch = await _fileService.Upload(new Client.Files.IService.Models.Request.UploadFileRequest
+                    var patch = await _fileService.Upload(new Client.Files.IService.Models.Request.B2UploadFileRequest
                     {
                         fileName = newDocument.Name,
                         base64 = newDocument.base64
@@ -401,7 +401,7 @@ namespace StaffIo.Service
             {
                 getFoto = new Foto();
 
-                getFoto.FotoUrl = await _fileService.Upload(new Client.Files.IService.Models.Request.UploadFileRequest
+                getFoto.FotoUrl = await _fileService.Upload(new Client.Files.IService.Models.Request.B2UploadFileRequest
                 {
                     base64 = foto,
                     fileName = name
@@ -409,7 +409,7 @@ namespace StaffIo.Service
             }
             else if (getFoto != null)
             {
-                getFoto.FotoUrl = await _fileService.Upload(new Client.Files.IService.Models.Request.UploadFileRequest
+                getFoto.FotoUrl = await _fileService.Upload(new Client.Files.IService.Models.Request.B2UploadFileRequest
                 {
                     base64 = foto,
                     fileName = name
@@ -417,7 +417,7 @@ namespace StaffIo.Service
             }
             else if (foto == null && getFoto != null)
             {
-                await _fileService.Delete(new Client.Files.IService.Models.Request.DeleteFileVersionRequest
+                await _fileService.Delete(new Client.Files.IService.Models.Request.B2DeleteFileVersionRequest
                 {
                     fileId = getFoto.FotoId,
                     fileName = getFoto.FotoUrl

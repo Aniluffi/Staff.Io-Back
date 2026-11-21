@@ -1,5 +1,5 @@
-﻿using StaffIo.IService.Models.EmployeesServices.Request;
-using StaffIo.IService.Models.EmployeesServices.Response;
+﻿using StaffIo.IService.Models.EmployeesService.Request;
+using StaffIo.IService.Models.EmployeesService.Response;
 
 namespace StaffIo.IService
 {

@@ -11,7 +11,7 @@ namespace Client.Files.Extensions
     {
         public static void AddFileService(this IServiceCollection services, IConfiguration configuration)
         {
-            services.AddHttpClient();
+            services.AddHttpClient(configuration);
 
             services.Configure<BackBazeB2Options>(configuration.GetSection(nameof(BackBazeB2Options)));
 

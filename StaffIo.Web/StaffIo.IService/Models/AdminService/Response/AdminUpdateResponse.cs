@@ -1,4 +1,4 @@
-﻿using StaffIo.IService.Models.EmployeesServices.Response;
+﻿using StaffIo.IService.Models.EmployeesService.Response;
 
 namespace StaffIo.IService.Models.AdminService.Response
 {

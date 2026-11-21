@@ -1,6 +1,6 @@
 ﻿namespace Client.Files.IService.Models.Response
 {
-    public class UploadFileResponse
+    public class B2UploadFileResponse
     {
         public string fileId { get; set; } = default!;
         public string fileName { get; set; } = default!;

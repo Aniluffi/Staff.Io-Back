@@ -1,4 +1,4 @@
-﻿namespace StaffIo.IService.Models.EmployeesServices.Response
+﻿namespace StaffIo.IService.Models.EmployeesService.Response
 {
     public class EmployeesGetCurrentProfileResponse : EmployeesGetDetailResponse
     {

@@ -1,6 +1,7 @@
 ﻿using StaffIo.Data.Enums;
+using StaffIo.Service.Models;
 
-namespace StaffIo.IService.Models.EmployeesServices.Response
+namespace StaffIo.IService.Models.EmployeesService.Response
 {
     public class EmployeesGetDetailResponse
     {

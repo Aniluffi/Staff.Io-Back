@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using StaffIo.IService;
-using StaffIo.IService.Models.EmployeesServices.Request;
-using StaffIo.IService.Models.EmployeesServices.Response;
+using StaffIo.IService.Models.EmployeesService.Request;
+using StaffIo.IService.Models.EmployeesService.Response;
 using StaffIo.Web.Common;
 
 namespace StaffIo.Web.Controllers

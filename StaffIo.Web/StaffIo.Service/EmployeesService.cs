@@ -2,10 +2,11 @@
 using StaffIo.Data;
 using StaffIo.Data.Enums;
 using StaffIo.IService;
-using StaffIo.IService.Models.EmployeesServices;
-using StaffIo.IService.Models.EmployeesServices.Request;
-using StaffIo.IService.Models.EmployeesServices.Response;
+using StaffIo.IService.Models.EmployeesService;
+using StaffIo.IService.Models.EmployeesService.Request;
+using StaffIo.IService.Models.EmployeesService.Response;
 using StaffIo.Service.Extensions;
+using StaffIo.Service.Models;
 
 namespace StaffIo.Service
 {
@@ -235,7 +236,8 @@ namespace StaffIo.Service
                     Position = u.Position,
                     AccessCanManage = u.AccessCanManage,
                     WorkPlan = u.WorkPlan,
-                    Documents = u.Fotos.Where(c => c.TypeFoto == EnumTypeFoto.Document).Select(c => c.FotoUrl.GetUrl()).ToList(),
+                    Documents = u.Fotos.Where(c => c.TypeFoto == EnumTypeFoto.Document)
+                    .Select(c => c.FotoUrl.GetUrl()).ToList(),
                     UserFotoUrl = u.Fotos.Where(c => c.TypeFoto == EnumTypeFoto.Profile).Select(c => c.FotoUrl.GetUrl()).FirstOrDefault(),
                     Login = u.TypeRole == EnumUserRole.Employee ? "" : u.Account.Login
                 }).FirstOrDefaultAsync();

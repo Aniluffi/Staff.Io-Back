@@ -1,4 +1,6 @@
-﻿namespace StaffIo.IService.Models.EmployeesServices.Response
+﻿using StaffIo.IService.Models.EmployeesService;
+
+namespace StaffIo.IService.Models.EmployeesService.Response
 {
     public class EmployeesGetListResponse
     {
