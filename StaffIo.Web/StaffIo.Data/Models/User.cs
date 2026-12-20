@@ -1,4 +1,6 @@
-﻿using StaffIo.Data.Enums;
+﻿using Azure.Core;
+using StaffIo.Data.Enums;
+using System;
 
 namespace StaffIo.Data.Models
 {
@@ -15,7 +17,7 @@ namespace StaffIo.Data.Models
         /// <summary>
         /// Имя пользователя
         /// </summary>
-        public string? MiddleName { get; set; }
+        public string MiddleName { get; set; }
 
         /// <summary>
         /// Фамилия пользователя
@@ -25,7 +27,7 @@ namespace StaffIo.Data.Models
         /// <summary>
         /// Отчество пользователя
         /// </summary>
-        public string? LastName { get; set; }
+        public string LastName { get; set; }
 
         /// <summary>
         /// Дата создания пользователя
@@ -83,5 +85,21 @@ namespace StaffIo.Data.Models
         public User Owner { get; set; }
 
         public List<Foto> Fotos { get; set; }
+
+        public User()
+        {
+        }
+
+        public User(Guid id, Guid? ownerId, EnumUserRole typeRole, EnumUserStatus status, string firstName, string lastName, string middleName)
+        {
+            Id = id;
+            OwnerId = ownerId;
+            TypeRole = typeRole;
+            Status = status;
+            DateCreatrd = DateTime.UtcNow;
+            FirstName = firstName;
+            LastName = lastName;
+            MiddleName = middleName;
+        }
     }
 }

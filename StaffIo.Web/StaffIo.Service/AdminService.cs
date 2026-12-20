@@ -1,11 +1,11 @@
-﻿using Client.Files.IService;
+﻿using Client.Files.IService.Models.Request;
 using Microsoft.EntityFrameworkCore;
-using Newtonsoft.Json;
 using StaffIo.Data;
 using StaffIo.Data.Enums;
 using StaffIo.Data.JsonModels;
 using StaffIo.Data.Models;
 using StaffIo.IService;
+using StaffIo.IService.Models.AdminService;
 using StaffIo.IService.Models.AdminService.Request;
 using StaffIo.IService.Models.AdminService.Response;
 using StaffIo.Service.Extensions;
@@ -38,7 +38,6 @@ namespace StaffIo.Service
 
             // Проверка, что пользователь доступен текущему
             var getAccessUserIds = await GetAccessUserIds(db, new List<Guid> { currentUserId });
-            getAccessUserIds.Add(currentUserId);
 
             var checkAccess = getAccessUserIds.Contains(request.UserId);
 
@@ -56,10 +55,7 @@ namespace StaffIo.Service
                 user.DateDeleted = DateTime.UtcNow;
                 user.Status = Data.Enums.EnumUserStatus.Deactivated;
 
-                await AddHistory(db, EnumTypeHistory.Deleted, new JsonHistoryValue
-                {
-                    Value = null
-                }, user.Id, currentUserId);
+                await AddHistory(db, new History(currentUserId, user.Id, EnumTypeHistory.Deleted, new JsonHistoryValue(value: null)));
             }
             else
             {
@@ -115,22 +111,9 @@ namespace StaffIo.Service
             {
                 var userId = Guid.NewGuid();
 
-                await db.Users.AddAsync(new Data.Models.User
-                {
-                    Id = userId,
-                    OwnerId = currentUserId,
-                    TypeRole = EnumUserRole.Employee,
-                    Status = EnumUserStatus.Active,
-                    DateCreatrd = DateTime.UtcNow,
-                    FirstName = request.FirstName,
-                    LastName = request.LastName,
-                    MiddleName = request.MiddleName,
-                });
+                await db.Users.AddAsync(new User(userId, currentUserId, EnumUserRole.Employee, EnumUserStatus.Active, request.FirstName, request.LastName, request.MiddleName));
 
-                await AddHistory(db, EnumTypeHistory.Add, new JsonHistoryValue
-                {
-                    Value = null
-                }, userId, currentUserId);
+                await AddHistory(db, new History(currentUserId, userId, EnumTypeHistory.Add, new JsonHistoryValue(value: null)));
             }
             else
             {
@@ -158,10 +141,7 @@ namespace StaffIo.Service
                 getAccount.Status = EnumUserStatus.Active;
                 getAccount.DateDeleted = null;
 
-                await AddHistory(db, EnumTypeHistory.Add, new JsonHistoryValue
-                {
-                    Value = null
-                }, getAccount.Id, currentUserId);
+                await AddHistory(db, new History(currentUserId, getAccount.Id, EnumTypeHistory.Add, new JsonHistoryValue(value: null)));
             }
 
             await db.SaveChangesAsync();
@@ -197,17 +177,11 @@ namespace StaffIo.Service
 
             admin.AccessCanManage = !admin.AccessCanManage;
 
-            await AddHistory(db, EnumTypeHistory.ChengeAccessCanManage, new JsonHistoryValue
-            {
-                AccessCanManage = !admin.AccessCanManage,
-            }, request.UserId, currentUserId);
+            await AddHistory(db, new History(currentUserId, request.UserId, EnumTypeHistory.ChengeAccessCanManage, new JsonHistoryValue(!admin.AccessCanManage)));
 
             await db.SaveChangesAsync();
 
-            return new AdminAccessCanManageResponse
-            {
-                CurrentAccess = admin.AccessCanManage!.Value,
-            };
+            return new AdminAccessCanManageResponse(admin.AccessCanManage!.Value);
         }
 
         /// <summary>
@@ -237,60 +211,42 @@ namespace StaffIo.Service
             {
                 user.FirstName = request.FirstName;
 
-                await AddHistory(db, EnumTypeHistory.ChangeFirstName, new JsonHistoryValue
-                {
-                    Value = request.FirstName,
-                }, user.Id, currentUserId);
+                await AddHistory(db, new History(currentUserId, user.Id, EnumTypeHistory.ChangeFirstName, new JsonHistoryValue(value: request.FirstName)));
             }
 
             if (!string.IsNullOrWhiteSpace(request.LastName) && user.LastName != request.LastName)
             {
                 user.LastName = request.LastName;
 
-                await AddHistory(db, EnumTypeHistory.ChangeLastName, new JsonHistoryValue
-                {
-                    Value = request.LastName,
-                }, user.Id, currentUserId);
+                await AddHistory(db, new History(currentUserId, user.Id, EnumTypeHistory.ChangeLastName, new JsonHistoryValue(value: request.LastName)));
             }
 
             if (!string.IsNullOrWhiteSpace(request.MiddleName) && user.MiddleName != request.MiddleName)
             {
                 user.MiddleName = request.MiddleName;
 
-                await AddHistory(db, EnumTypeHistory.ChangeMiddleName, new JsonHistoryValue
-                {
-                    Value = request.MiddleName,
-                }, user.Id, currentUserId);
+                await AddHistory(db, new History(currentUserId, user.Id, EnumTypeHistory.ChangeMiddleName, new JsonHistoryValue(request.MiddleName)));
             }
 
             if (!string.IsNullOrWhiteSpace(request.Position) && user.Position != request.Position)
             {
                 user.Position = request.Position;
 
-                await AddHistory(db, EnumTypeHistory.ChangePosition, new JsonHistoryValue
-                {
-                    Value = request.Position,
-                }, user.Id, currentUserId);
+                await AddHistory(db, new History(currentUserId, user.Id, EnumTypeHistory.ChangePosition, new JsonHistoryValue(value: request.Position)));
             }
 
             if (user.Salary != request.Salary)
             {
                 user.Salary = request.Salary;
 
-                await AddHistory(db, EnumTypeHistory.ChangeSalary, new JsonHistoryValue
-                {
-                    Value = Convert.ToString(request.Salary),
-                }, user.Id, currentUserId);
+                await AddHistory(db, new History(currentUserId, user.Id, EnumTypeHistory.ChangeSalary, new JsonHistoryValue(value: Convert.ToString(request.Salary))));
             }
 
             if (request.WorkPlan != null && user.WorkPlan != request.WorkPlan)
             {
                 user.WorkPlan = request.WorkPlan;
 
-                await AddHistory(db, EnumTypeHistory.ChangeWorkPlan, new JsonHistoryValue
-                {
-                    WorkPlan = request.WorkPlan,
-                }, user.Id, currentUserId);
+                await AddHistory(db, new History(currentUserId, user.Id, EnumTypeHistory.ChangeWorkPlan, new JsonHistoryValue(workPlan: request.WorkPlan)));
             }
             //удаление старых документов и добавление новых
 
@@ -302,59 +258,22 @@ namespace StaffIo.Service
             {
                 foreach (var docoment in getDocuments)
                 {
-                    await _fileService.Delete(new Client.Files.IService.Models.Request.B2DeleteFileVersionRequest
-                    {
-                        fileId = docoment.FotoId,
-                        fileName = docoment.FotoUrl
-                    }, docoment.Id);
+                    await _fileService.Delete(new Client.Files.IService.Models.Request.B2DeleteFileVersionRequest(docoment.FotoId, docoment.FotoUrl), docoment.Id);
                 }
 
                 foreach (var newDocument in request.Documents)
                 {
-                    var patch = await _fileService.Upload(new Client.Files.IService.Models.Request.B2UploadFileRequest
-                    {
-                        fileName = newDocument.Name,
-                        base64 = newDocument.base64
-                    }, request.UserId, EnumTypeFoto.Document, null);
+                    var patch = await _fileService.Upload(new Client.Files.IService.Models.Request.B2UploadFileRequest(newDocument.Name, newDocument.Base64), request.UserId, EnumTypeFoto.Document, null);
 
                     files.Add(patch.GetUrl());
                 }
             }
 
-            var fotoUrl = await UpdateProfileFoto(db, request.UserId, currentUserId, request.UserFoto?.base64, request.UserFoto?.Name ?? "");
+            var fotoUrl = await UpdateProfileFoto(db, request.UserId, currentUserId, request.UserFoto ?? new FotoItem());
 
             await db.SaveChangesAsync();
 
-            return new AdminUpdateResponse
-            {
-                UserId = user.Id,
-                FirstName = user.FirstName,
-                LastName = user.LastName,
-                MiddleName = user.MiddleName,
-                Position = user.Position,
-                Salary = user.Salary ?? 0,
-                WorkPlan = user.WorkPlan,
-                Documents = files,
-                UserFotoUrl = fotoUrl.GetUrl(),
-                AccessCanManage = user.AccessCanManage,
-                Status = user.Status!.Value,
-                TypeRole = user.TypeRole,
-            };
-        }
-
-        private async Task<bool> AddHistory(DataContext db, EnumTypeHistory typeHistory, JsonHistoryValue historyValue, Guid userId, Guid createdUserId)
-        {
-            await db.Histories.AddAsync(new History
-            {
-                Id = Guid.NewGuid(),
-                UserId = userId,
-                DateCreated = DateTime.UtcNow,
-                CreatedUserId = createdUserId,
-                Type = typeHistory,
-                Value = JsonConvert.SerializeObject(historyValue)
-            });
-
-            return true;
+            return new AdminUpdateResponse(user, files, fotoUrl?.GetUrl());
         }
 
         /// <summary>
@@ -373,64 +292,11 @@ namespace StaffIo.Service
 
             user.FirstName = request.Name;
 
-            //обновление фотографии владельца
-            var fotoUrl = await UpdateProfileFoto(db, currentUserId, currentUserId, request.Foto?.base64, request.Foto?.Name ?? "");
+            var fotoUrl = await UpdateProfileFoto(db, currentUserId, currentUserId, request.Foto ?? new FotoItem());
 
             await db.SaveChangesAsync();
 
-            return new AdminUpdateOwnerResponse
-            {
-                Foto = fotoUrl.GetUrl(),
-                Name = user.FirstName,
-            };
-        }
-
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <returns></returns>
-        private async Task<string?> UpdateProfileFoto(DataContext db, Guid userId, Guid createdUserId, string? foto, string name)
-        {
-            var getFoto = await db.Fotos.Where(c => c.UserId == userId && c.TypeFoto == EnumTypeFoto.Profile)
-               .FirstOrDefaultAsync();
-
-            if (string.IsNullOrWhiteSpace(foto) || string.IsNullOrWhiteSpace(name))
-                return getFoto?.FotoUrl ?? "";
-
-            if (getFoto == null && foto != null)
-            {
-                getFoto = new Foto();
-
-                getFoto.FotoUrl = await _fileService.Upload(new Client.Files.IService.Models.Request.B2UploadFileRequest
-                {
-                    base64 = foto,
-                    fileName = name
-                }, userId, EnumTypeFoto.Profile, null);
-            }
-            else if (getFoto != null)
-            {
-                getFoto.FotoUrl = await _fileService.Upload(new Client.Files.IService.Models.Request.B2UploadFileRequest
-                {
-                    base64 = foto,
-                    fileName = name
-                }, userId, EnumTypeFoto.Profile, getFoto.Id);
-            }
-            else if (foto == null && getFoto != null)
-            {
-                await _fileService.Delete(new Client.Files.IService.Models.Request.B2DeleteFileVersionRequest
-                {
-                    fileId = getFoto.FotoId,
-                    fileName = getFoto.FotoUrl
-                }, getFoto.Id);
-            }
-
-            if (foto != null)
-                await AddHistory(db, EnumTypeHistory.ChangeFotoProfile, new JsonHistoryValue
-                {
-                    Value = getFoto?.FotoUrl,
-                }, userId, createdUserId);
-
-            return getFoto == null ? null : getFoto.FotoUrl;
+            return new AdminUpdateOwnerResponse(fotoUrl?.GetUrl(), user.FirstName);
         }
 
         /// <summary>
@@ -459,7 +325,7 @@ namespace StaffIo.Service
             if (!checkOwnerRole)
                 throw new Exception("Невозможно переместить пользователя к сотруднику.");
 
-            if (!await CheckCorrectMoveUser(db,request.OwnerId.Value,request.UserId))
+            if (!await CheckCorrectMoveUser(db, request.OwnerId.Value, request.UserId))
             {
                 throw new Exception("Вы не можете переместить сотрудника в его подчиненого.");
             }
@@ -473,17 +339,14 @@ namespace StaffIo.Service
             user.OwnerId = request.OwnerId;
 
             if (user.OwnerId != request.OwnerId)
-                await AddHistory(db, EnumTypeHistory.ChangeDepartment, new JsonHistoryValue
-                {
-                    Value = request.OwnerId.Value.ToString(),
-                }, user.Id, currentUserId);
+                await AddHistory(db, new History(currentUserId, user.Id, EnumTypeHistory.ChangeDepartment, new JsonHistoryValue(value: request.OwnerId.Value.ToString())));
 
             await db.SaveChangesAsync();
 
             return true;
         }
 
-        private async Task<bool> CheckCorrectMoveUser(DataContext data,Guid userId,Guid ownerId)
+        private async Task<bool> CheckCorrectMoveUser(DataContext data, Guid userId, Guid ownerId)
         {
             var getUserIds = await data.Users.Where(c => c.OwnerId == ownerId)
                 .Select(c => new
@@ -503,6 +366,47 @@ namespace StaffIo.Service
             }
 
             return response;
+        }
+
+        private async Task<bool> AddHistory(DataContext db, History history)
+        {
+            await db.Histories.AddAsync(history);
+
+            return true;
+        }
+
+        /// <summary>
+        ///  приватный метод для обновления фото профиля пользователя
+        /// </summary>
+        /// <returns></returns>
+        private async Task<string?> UpdateProfileFoto(DataContext db, Guid userId, Guid createdUserId, FotoItem foto)
+        {
+            var getFoto = await db.Fotos.Where(c => c.UserId == userId && c.TypeFoto == EnumTypeFoto.Profile)
+               .FirstOrDefaultAsync();
+
+            //todo: странная проверка рушить проверки снизу, нужно проверить
+            if (string.IsNullOrWhiteSpace(foto.Name) || string.IsNullOrWhiteSpace(foto.Base64))
+                return getFoto?.FotoUrl ?? "";
+
+            if (getFoto == null && foto != null)
+            {
+                getFoto = new Foto();
+
+                getFoto.FotoUrl = await _fileService.Upload(new B2UploadFileRequest(foto.Base64, foto.Name), userId, EnumTypeFoto.Profile, null);
+            }
+            else if (getFoto != null)
+            {
+                getFoto.FotoUrl = await _fileService.Upload(new B2UploadFileRequest(foto.Base64, foto.Name), userId, EnumTypeFoto.Profile, getFoto.Id);
+            }
+            else if (foto == null && getFoto != null)
+            {
+                await _fileService.Delete(new B2DeleteFileVersionRequest(getFoto.FotoId, getFoto.FotoUrl), getFoto.Id);
+            }
+
+            if (foto != null)
+                await AddHistory(db, new History(createdUserId, userId, EnumTypeHistory.ChangeFotoProfile, new JsonHistoryValue(value: getFoto?.FotoUrl)));
+
+            return getFoto == null ? null : getFoto.FotoUrl;
         }
     }
 }

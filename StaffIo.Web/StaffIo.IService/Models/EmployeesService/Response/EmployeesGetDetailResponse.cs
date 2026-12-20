@@ -1,4 +1,5 @@
 ﻿using StaffIo.Data.Enums;
+using StaffIo.Data.Models;
 using StaffIo.Service.Models;
 
 namespace StaffIo.IService.Models.EmployeesService.Response
@@ -44,5 +45,21 @@ namespace StaffIo.IService.Models.EmployeesService.Response
         // Рабочий план (нуль-допускающий)
         // Тип перечисления, основанный на диаграмме
         public EnumWorkPlan? WorkPlan { get; set; }
+
+        public EmployeesGetDetailResponse(User user, List<string> documents, string? userFotoUrl)
+        {
+            UserId = user.Id;
+            FirstName = user.FirstName;
+            LastName = user.LastName;
+            MiddleName = user.MiddleName;
+            Position = user.Position;
+            Salary = user.Salary ?? 0;
+            WorkPlan = user.WorkPlan;
+            Documents = documents;
+            UserFotoUrl = userFotoUrl;
+            AccessCanManage = user.AccessCanManage;
+            Status = user.Status!.Value;
+            TypeRole = user.TypeRole;
+        }
     }
 }

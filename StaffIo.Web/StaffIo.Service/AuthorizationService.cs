@@ -146,7 +146,7 @@ namespace StaffIo.Service
 
             var sessionToken = _jwtInternalService.GenerateToken(userId);
 
-            var newUser = new User
+            var newUser = new User()
             {
                 Id = userId,
                 LastName = model.LastName,

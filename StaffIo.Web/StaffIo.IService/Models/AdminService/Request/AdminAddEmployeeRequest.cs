@@ -8,9 +8,9 @@
         public string FirstName { get; set; }
 
         // Отчество (опционально)
-        public string? MiddleName { get; set; }
+        public string MiddleName { get; set; }
 
         // Фамилия (опционально)
-        public string? LastName { get; set; }
+        public string LastName { get; set; }
     };
 }

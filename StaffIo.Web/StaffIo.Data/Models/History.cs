@@ -1,4 +1,5 @@
 ﻿using StaffIo.Data.Enums;
+using StaffIo.Data.JsonModels;
 
 namespace StaffIo.Data.Models
 {
@@ -36,5 +37,13 @@ namespace StaffIo.Data.Models
         /// Значение(хранится json)
         /// </summary>
         public string? Value { get; set; }
+
+        public History(Guid creatorUserId, Guid userId, EnumTypeHistory typeHistory, JsonHistoryValue value)
+        {
+            CreatedUserId = creatorUserId;
+            UserId = userId;
+            Type = typeHistory;
+            Value = value.GetValueString();
+        }
     }
 }

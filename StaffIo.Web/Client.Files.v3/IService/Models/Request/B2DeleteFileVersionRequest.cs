@@ -11,5 +11,11 @@
         /// название файла
         /// </summary>
         public string fileName { get; set; }
+
+        public B2DeleteFileVersionRequest(string fileId, string fileName)
+        {
+            this.fileId = fileId;
+            this.fileName = fileName;
+        }
     }
 }
